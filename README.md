@@ -57,6 +57,28 @@ IMAGE_API_KEY=... bunx @agenturix/image-mcp \
 IMAGE_PROVIDER=openai IMAGE_API_KEY=sk-... IMAGE_MCP_TRANSPORT=stdio npx @agenturix/image-mcp
 ```
 
+### Build-time versus runtime
+
+The npm archive ships precompiled `dist/**/*.js`; both binary names point to
+`dist/main.js` (Node shebang). The publisher builds with TypeScript and Bun
+before packing. Registry consumers install runtime dependencies and execute
+that JavaScript: they do **not** need TypeScript, source files, or a build hook.
+`bun x` normally honors the Node shebang; `--bun` explicitly selects Bun instead.
+
+When running the published version from this package's own checkout, npm 10
+can mistake the matching root package for an installed dependency and omit the
+cache binary path. Use version-pinned `bun x @agenturix/image-mcp@0.5.0`
+or `pnpm dlx @agenturix/image-mcp@0.5.0` for that case. Both execute the
+published distribution, not source. Do not replace production with
+`bin/start.sh`: that launcher is development-only.
+
+Release checks distinguish a freshly built archive from the real registry:
+
+`node bin/verify-npm-consumer.mjs` builds and tests a candidate archive;
+`node bin/verify-npm-consumer.mjs --published` fetches the published version.
+Both install and initialize in a separate consumer with no Bun or TypeScript
+on its runtime PATH. See [the incident evidence](docs/release-evidence/ehc-production-runtime-evidence.md).
+
 ### Repeated launches and port reuse
 
 - **Goose and other local MCP hosts should use `stdio`.** Each host launch gets its own pipe-backed process and never binds the shared HTTP port. The packaged command should set `IMAGE_MCP_TRANSPORT=stdio`; the local `bin/start.sh` also defaults to `stdio` when it is omitted.

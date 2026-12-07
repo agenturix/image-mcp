@@ -117,6 +117,7 @@ Set `IMAGE_OUTPUT_DIR` under `envs` to override the final directory.
 | Symptom | Resolution |
 |---|---|
 | `npx is not recognized` | Install Node.js LTS, then restart Goose so it receives the updated `PATH`. |
+| `image-mcp: command not found` with npm exit 127 inside the matching checkout | Use version-pinned `bun x` or `pnpm dlx` to execute the published package; see Options H/I in the example configuration. Do not substitute a development source launcher. |
 | `Failed to fetch secret IMAGE_API_KEY` | Run `goose configure`, edit the extension, and enter the provider API key. |
 | `Failed to fetch secret IMAGE_MODELS` | Remove `IMAGE_MODELS` from `env_keys`; if needed, put its non-secret value in `envs`. |
 | `Incorrect API key` / HTTP 401 from provider | Replace `IMAGE_API_KEY` through `goose configure`. |

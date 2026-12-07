@@ -333,15 +333,21 @@ above local/dev experimentation.
 
 ### Goose configuration
 
-Goose must invoke the **absolute path** to `bin/start.sh` (see §4.10 — required so
-`reflect-metadata`/`bunfig.toml` resolve correctly), passing provider flags as args and
-referencing a secret file path — never a raw key — for authentication:
+Production runs the **published, precompiled package**. Use a version-pinned
+package runner, passing provider flags as separate args and referencing a
+secret file path — never a raw key — for authentication. The example below
+uses `bun x`; it does not compile or execute the development checkout:
 
 ```yaml
 extensions:
   image-mcp:
-    cmd: /abs/path/to/image-mcp/bin/start.sh
+    enabled: true
+    type: stdio
+    name: Image MCP
+    cmd: bun
     args:
+      - x
+      - "@agenturix/image-mcp@0.5.0"
       - --provider
       - azure
       - --deployment
@@ -352,9 +358,10 @@ extensions:
       - stdio
 ```
 
-`bin/start.sh` forwards all `args` verbatim to `bun run src/main.ts "$@"` after `cd`-ing to the
-project root, and defaults `IMAGE_MCP_TRANSPORT=stdio` if the host omits it — see
-[`examples/goose-config.yaml`](../examples/goose-config.yaml) for complete variants.
+For development source only, use the absolute path to `bin/start.sh`, which anchors
+the checkout cwd and defaults to stdio. That development launcher is not shipped in
+new npm archives. See [`examples/goose-config.yaml`](../examples/goose-config.yaml)
+for production package-runner and development variants.
 
 ### stdio example
 

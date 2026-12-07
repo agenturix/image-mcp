@@ -1,32 +1,44 @@
 #!/usr/bin/env node
-// Audit what npm consumers actually install, not the repository's patched tree.
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+// Build-time and runtime are separate: --published audits the registry artifact.
+import {
+  existsSync,
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { delimiter, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+const published = process.argv.includes('--published');
+if (process.argv.slice(2).some((arg) => arg !== '--published'))
+  throw new Error('Only --published is supported');
 const workspace = mkdtempSync(join(tmpdir(), 'image-mcp-npm-consumer-'));
 const consumer = join(workspace, 'consumer');
-const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 mkdirSync(consumer);
 const npmrc = join(workspace, 'empty.npmrc');
 const globalNpmrc = join(workspace, 'empty-global.npmrc');
 writeFileSync(npmrc, '');
 writeFileSync(globalNpmrc, '');
-// Do not inherit credentials, NODE_OPTIONS, provider secrets or npm settings.
+// Never inherit credentials, NODE_OPTIONS or provider configuration.
 const env = { PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: tmpdir() };
 const npmOptions = [
   '--registry=https://registry.npmjs.org/',
   '--userconfig=' + npmrc,
   '--globalconfig=' + globalNpmrc,
 ];
-
+let commandEnv = env;
 function command(executable, args, cwd, capture = false) {
   const result = spawnSync(executable, args, {
     cwd,
-    env,
+    env: commandEnv,
     encoding: 'utf8',
     timeout: 180000,
     maxBuffer: 10 * 1024 * 1024,
@@ -39,26 +51,67 @@ function command(executable, args, cwd, capture = false) {
   }
   return result.stdout;
 }
-
 try {
-  // npm pack runs prepack: build the archive from the current source.
+  // Default prepack compiles source; --published fetches the real registry tgz
+  // from a foreign directory without invoking repository build hooks.
   const [packed] = JSON.parse(
-    command('npm', ['pack', '--json', '--pack-destination', workspace, ...npmOptions], root, true),
+    command(
+      'npm',
+      [
+        'pack',
+        ...(published ? [manifest.name + '@' + manifest.version] : []),
+        '--json',
+        '--pack-destination',
+        workspace,
+        ...npmOptions,
+      ],
+      published ? workspace : root,
+      true,
+    ),
   );
-  if (!packed?.files?.some((file) => file.path === 'dist/main.js')) {
-    throw new Error('Packed artifact lacks the compiled CLI');
-  }
+  if (!packed?.files?.some((file) => file.path === 'dist/main.js'))
+    throw new Error('Packed artifact lacks compiled CLI');
+  if (!published && packed.files.some((file) => file.path === 'bin/start.sh'))
+    throw new Error('Packed artifact includes source-only launcher');
   const forbidden = packed.files.filter((file) =>
-    /(^|\/)(\.env(?:\..*)?|\.npmrc|src|test|node_modules|coverage|\.git)(\/|$)/.test(file.path),
+    file.path
+      .split('/')
+      .some(
+        (part) =>
+          ['.npmrc', 'src', 'test', 'node_modules', 'coverage', '.git'].includes(part) ||
+          part === '.env' ||
+          part.startsWith('.env.'),
+      ),
   );
-  if (forbidden.length) throw new Error('Unexpected private/development paths in the npm archive');
+  if (forbidden.length) throw new Error('Unexpected private/development paths in archive');
   console.log(
-    'Packed ' + manifest.name + '@' + manifest.version + ': ' + packed.files.length + ' files',
+    (published ? 'Published' : 'Packed') +
+      ' ' +
+      manifest.name +
+      '@' +
+      manifest.version +
+      ': ' +
+      packed.files.length +
+      ' files',
   );
   writeFileSync(
     join(consumer, 'package.json'),
     JSON.stringify({ name: 'image-mcp-consumer-check', version: '1.0.0', private: true }),
   );
+  // Runtime PATH contains no Bun, TypeScript, compiler or checkout binaries.
+  const runtimeBin = join(workspace, 'runtime-bin');
+  mkdirSync(runtimeBin);
+  for (const name of ['node', 'npm', 'npx', 'sh']) {
+    const executable =
+      name === 'node'
+        ? process.execPath
+        : process.env.PATH.split(delimiter)
+            .map((directory) => join(directory, name))
+            .find((candidate) => existsSync(candidate));
+    if (!executable) throw new Error('Required consumer executable unavailable: ' + name);
+    symlinkSync(realpathSync(executable), join(runtimeBin, name));
+  }
+  commandEnv = { ...env, PATH: runtimeBin };
   command(
     'npm',
     [
@@ -72,8 +125,19 @@ try {
     ],
     consumer,
   );
+  const installedRoot = join(consumer, 'node_modules', ...manifest.name.split('/'));
+  const installed = JSON.parse(readFileSync(join(installedRoot, 'package.json'), 'utf8'));
+  for (const hook of ['preinstall', 'install', 'postinstall', 'prepare']) {
+    if (installed.scripts?.[hook])
+      throw new Error('Image package rebuilds during installation: ' + hook);
+  }
+  if (
+    existsSync(join(installedRoot, 'src')) ||
+    existsSync(join(consumer, 'node_modules', 'typescript'))
+  )
+    throw new Error('Consumer contains source or build compiler');
+  console.log('Runtime boundary verified: prebuilt dist; no source, TypeScript or Bun on PATH');
   command('npm', ['audit', '--omit=dev', '--audit-level=high', ...npmOptions], consumer);
-  // npm ls fails on invalid peers as well as showing every nested runtime version.
   command(
     'npm',
     [
@@ -99,12 +163,23 @@ try {
   if (version.trim() !== 'image-mcp ' + manifest.version)
     throw new Error('Installed CLI version mismatch');
   console.log(version.trim());
+  const smokeArgs = [
+    join(root, 'bin/smoke-mcp-consumer.mjs'),
+    consumer,
+    manifest.version,
+    npmrc,
+    globalNpmrc,
+  ];
+  command(process.execPath, smokeArgs, consumer);
+  // Direct Node execution establishes artifact identity independent of npx.
   command(
     process.execPath,
-    [join(root, 'bin/smoke-mcp-consumer.mjs'), consumer, manifest.version, npmrc, globalNpmrc],
+    [...smokeArgs, process.execPath, join(installedRoot, 'dist/main.js')],
     consumer,
   );
-  console.log('Clean npm consumer audit, CLI and MCP checks passed');
+  console.log(
+    (published ? 'Published' : 'Packed') + ' npm consumer audit, CLI and MCP checks passed',
+  );
 } catch (error) {
   console.error(error.message);
   process.exitCode = error.exitCode ?? 1;

@@ -15,6 +15,14 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Repository, GitHub Packages scope and container image moved to `github.com/agenturix/image-mcp` and `ghcr.io/agenturix/image-mcp`.
 - CI npmjs ownership check accepts the first publish of the renamed package.
 
+### Fixed
+- Goose startup no longer depends on the development checkout: the published package is launched through `bun x` / `pnpm dlx`, and `bin/start.sh` is no longer shipped in the npm archive (gpt-image-mcp-abe, gpt-image-mcp-ehc).
+- `bin/verify-npm-consumer.mjs --published` audits the real registry artifact from a foreign directory without repository build hooks; the MCP consumer smoke test accepts an explicit runner (`bun x`, `pnpm dlx`).
+
+### Documentation
+- Troubleshooting for "command not found" before MCP initialization, build-time versus run-time checks, and logs versus OpenTelemetry.
+- Release evidence for the Goose startup and published-runtime investigations.
+
 ### Migration
 - Replace `@bioinfornatics/image-mcp` with `@agenturix/image-mcp@0.5.0` in MCP client configurations (`npx`, `bunx`, `pnpm dlx`). `@bioinfornatics/image-mcp` will be deprecated once 0.5.0 is published.
 

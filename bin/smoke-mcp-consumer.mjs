@@ -4,20 +4,23 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 
-const [cwd, version, npmrc, globalNpmrc] = process.argv.slice(2);
+const [cwd, version, npmrc, globalNpmrc, suppliedExecutable, ...suppliedArgs] =
+  process.argv.slice(2);
 assert(cwd && version && npmrc && globalNpmrc, 'Missing consumer smoke arguments');
 const child = spawn(
-  'npx',
-  [
-    '--no',
-    '--registry=https://registry.npmjs.org/',
-    '--userconfig=' + npmrc,
-    '--globalconfig=' + globalNpmrc,
-    '--',
-    'image-mcp',
-    '--transport',
-    'stdio',
-  ],
+  suppliedExecutable ?? 'npx',
+  suppliedExecutable
+    ? [...suppliedArgs, '--transport', 'stdio']
+    : [
+        '--no',
+        '--registry=https://registry.npmjs.org/',
+        '--userconfig=' + npmrc,
+        '--globalconfig=' + globalNpmrc,
+        '--',
+        'image-mcp',
+        '--transport',
+        'stdio',
+      ],
   {
     cwd,
     detached: true,
@@ -98,7 +101,9 @@ try {
   const providers = await request('tools/call', { name: 'provider_list', arguments: {} });
   assert(!providers.isError, 'Configured provider listing failed');
   assert(providers.content.some((item) => item.type === 'text' && item.text.includes('openai')));
-  console.log('MCP initialize, tools/list and provider_list passed through npx');
+  console.log(
+    'MCP initialize, tools/list and provider_list passed through ' + (suppliedExecutable ?? 'npx'),
+  );
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

@@ -136,6 +136,8 @@ extensions:
   #   timeout: 300
 
   # ─── Option G: local clone (development) ──────────────────────────────────
+  # DEVELOPMENT ONLY: runs checkout source, not the published package.
+  # For production inside this checkout, use version-pinned Option H or I.
   # imagemcp:
   #   enabled: true
   #   type: stdio
@@ -144,6 +146,42 @@ extensions:
   #   envs:
   #     IMAGE_PROVIDER: openai
   #     IMAGE_MCP_TRANSPORT: stdio
+  #   env_keys:
+  #     - IMAGE_API_KEY
+  #   timeout: 300
+
+  # ─── Option H: published package via Bun (no checkout dependency) ────────
+  # Pinning the version makes bun x use its package cache, not checkout source.
+  # Bun honors dist/main.js's Node shebang; --bun explicitly changes runtime.
+  # imagemcp:
+  #   enabled: true
+  #   type: stdio
+  #   name: Image MCP (published)
+  #   cmd: bun
+  #   args:
+  #     - x
+  #     - "@agenturix/image-mcp@0.5.0"
+  #     - --transport
+  #     - stdio
+  #   envs:
+  #     IMAGE_PROVIDER: openai
+  #   env_keys:
+  #     - IMAGE_API_KEY
+  #   timeout: 300
+
+  # ─── Option I: published package via pnpm temporary environment ──────────
+  # imagemcp:
+  #   enabled: true
+  #   type: stdio
+  #   name: Image MCP (published)
+  #   cmd: pnpm
+  #   args:
+  #     - dlx
+  #     - "@agenturix/image-mcp@0.5.0"
+  #     - --transport
+  #     - stdio
+  #   envs:
+  #     IMAGE_PROVIDER: openai
   #   env_keys:
   #     - IMAGE_API_KEY
   #   timeout: 300

@@ -12,7 +12,7 @@ afterEach(() => {
     rmSync(directory, { recursive: true, force: true });
 });
 
-function failingNpm(stage: string) {
+function failingNpm(stage: string, published = false) {
   const directory = mkdtempSync(join(tmpdir(), 'image-mcp-consumer-stub-'));
   temporaryDirectories.push(directory);
   const npm = join(directory, 'npm');
@@ -26,14 +26,20 @@ function failingNpm(stage: string) {
         ? '  exit 17 ;;'
         : '  printf \'[{"filename":"test.tgz","files":[{"path":"dist/main.js"},{"path":"package.json"}]}]\\n\' ;;',
       'install)',
-      stage === 'install' ? '  exit 19 ;;' : '  exit 0 ;;',
+      stage === 'install'
+        ? '  exit 19 ;;'
+        : '  node -e ' +
+          JSON.stringify(
+            "const fs=require('fs');const p='node_modules/@agenturix/image-mcp';fs.mkdirSync(p,{recursive:true});fs.writeFileSync(p+'/package.json',JSON.stringify({scripts:{}}));",
+          ) +
+          ' ;;',
       'audit) exit 23 ;;',
       '*) exit 29 ;;',
       'esac',
     ].join('\n'),
   );
   chmodSync(npm, 0o700);
-  return spawnSync('node', [SCRIPT], {
+  return spawnSync('node', [SCRIPT, ...(published ? ['--published'] : [])], {
     cwd: directory,
     encoding: 'utf8',
     timeout: 10000,
@@ -53,6 +59,17 @@ describe('clean npm consumer gate', () => {
       expect(result.status).toBe(code);
     });
   }
+  it('audits the registry artifact without requiring a checkout build', () => {
+    const result = failingNpm('pack', true);
+    expect(result.error).toBeUndefined();
+    expect(result.status).toBe(17);
+    const script = readFileSync(SCRIPT, 'utf8');
+    expect(script).toContain("process.argv.includes('--published')");
+    expect(script).toContain('published ? workspace : root');
+    expect(script).toContain('PATH: runtimeBin');
+    expect(script).toContain("join(consumer, 'node_modules', 'typescript')");
+    expect(script).toContain('installed.scripts?.[hook]');
+  });
   it('packs a fresh build and installs without copying workspace overrides or lockfiles', () => {
     const script = readFileSync(SCRIPT, 'utf8');
     expect(script).toContain("'pack'");

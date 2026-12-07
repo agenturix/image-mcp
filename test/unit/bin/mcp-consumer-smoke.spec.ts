@@ -10,7 +10,7 @@ afterEach(() => {
   for (const directory of directories.splice(0))
     rmSync(directory, { recursive: true, force: true });
 });
-function smoke(mode: string) {
+function smoke(mode: string, direct = false) {
   const directory = mkdtempSync(join(tmpdir(), 'image-mcp-protocol-stub-'));
   directories.push(directory);
   const npx = join(directory, 'npx');
@@ -48,6 +48,7 @@ function smoke(mode: string) {
       '0.3.3',
       join(directory, 'empty.npmrc'),
       join(directory, 'empty.npmrc'),
+      ...(direct ? [process.execPath, npx] : []),
     ],
     {
       cwd: directory,
@@ -69,6 +70,18 @@ describe('installed MCP smoke protocol verification', () => {
     expect(result.error).toBeUndefined();
     expect(result.status).toBe(0);
     expect(result.stdout).toContain('passed through npx');
+  });
+  it('also verifies an explicitly supplied Node artifact, without npx', () => {
+    const result = smoke('success', true);
+    expect(result.error).toBeUndefined();
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain('passed through ' + process.execPath);
+  });
+  it('does not mask a protocol failure from a supplied Node artifact', () => {
+    const result = smoke('version', true);
+    expect(result.error).toBeUndefined();
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).not.toContain('must-not-be-inherited');
   });
   for (const mode of ['version', 'tools', 'provider', 'stdout', 'exit']) {
     it('fails closed on ' + mode + ' failure without leaking real credentials', () => {
