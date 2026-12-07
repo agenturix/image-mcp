@@ -303,9 +303,9 @@ jobs:
   # ─── GitHub Packages (npm.pkg.github.com) ────────────────────────────────
   # Triggered only on semver tags (v*.*.*).
   # Uses the built-in GITHUB_TOKEN — no extra secret required.
-  # Package name must be scoped: @bioinfornatics/image-mcp (set in package.json).
+  # Package name must be scoped: @agenturix/image-mcp (set in package.json).
   # Auth: bun publish reads BUN_AUTH_TOKEN (not NODE_AUTH_TOKEN).
-  # Install: bun add @bioinfornatics/image-mcp --registry https://npm.pkg.github.com
+  # Install: bun add @agenturix/image-mcp --registry https://npm.pkg.github.com
   # ────────────────────────────────────────────────────────────────────────────
   publish-gpr:
     name: Publish to GitHub Packages
@@ -353,7 +353,7 @@ jobs:
         # Idempotent: 409 Conflict means version already exists — treat as success.
         run: |
           echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> ~/.npmrc
-          echo "@bioinfornatics:registry=https://npm.pkg.github.com" >> ~/.npmrc
+          echo "@agenturix:registry=https://npm.pkg.github.com" >> ~/.npmrc
           npm publish --access public --ignore-scripts --registry https://npm.pkg.github.com \
             2>&1 | tee /tmp/npm_gpr_out.txt; EC=${PIPESTATUS[0]}
           if [ $EC -eq 0 ]; then
@@ -369,8 +369,8 @@ jobs:
       - name: Confirm published version
         run: |
           VERSION=$(bun -e "console.log(require('./package.json').version)")
-          echo "✅ Published: https://github.com/bioinfornatics/image-mcp/pkgs/npm/image-mcp"
-          echo "   Install: bun add @bioinfornatics/image-mcp@$VERSION --registry https://npm.pkg.github.com"
+          echo "✅ Published: https://github.com/agenturix/image-mcp/pkgs/npm/image-mcp"
+          echo "   Install: bun add @agenturix/image-mcp@$VERSION --registry https://npm.pkg.github.com"
 
   # ─── npmjs.com Publish ────────────────────────────────────────────────────
   # Triggered only on semver tags (v*.*.*).
@@ -408,8 +408,11 @@ jobs:
             echo "❌ Expected npmjs identity 'bioinfornatics', got '$IDENTITY'"
             exit 1
           fi
-          MAINTAINERS=$(npm view @bioinfornatics/image-mcp maintainers --json \
-            --registry https://registry.npmjs.org)
+          if ! MAINTAINERS=$(npm view @agenturix/image-mcp maintainers --json \
+            --registry https://registry.npmjs.org 2>/dev/null); then
+            echo "ℹ️ @agenturix/image-mcp not published yet — first publish under the agenturix org"
+            exit 0
+          fi
           node -e '
             const maintainers = JSON.parse(process.argv[1]);
             const values = Array.isArray(maintainers) ? maintainers : [maintainers];
@@ -461,8 +464,8 @@ jobs:
       - name: Confirm published version
         run: |
           VERSION=$(bun -e "console.log(require('./package.json').version)")
-          echo "✅ Published: https://www.npmjs.com/package/@bioinfornatics/image-mcp/v/$VERSION"
-          echo "   Install: bun add @bioinfornatics/image-mcp@$VERSION"
+          echo "✅ Published: https://www.npmjs.com/package/@agenturix/image-mcp/v/$VERSION"
+          echo "   Install: bun add @agenturix/image-mcp@$VERSION"
 
   # ─── GitHub Release Notes ──────────────────────────────────────────────────
   release:
@@ -492,16 +495,16 @@ jobs:
               ``,
               `### GitHub Packages`,
               `\`\`\`bash`,
-              `bun add @bioinfornatics/image-mcp@${version} --registry https://npm.pkg.github.com`,
+              `bun add @agenturix/image-mcp@${version} --registry https://npm.pkg.github.com`,
               `\`\`\``,
               ``,
               `### npmjs.com`,
               `\`\`\`bash`,
               `# Zero-install (Claude Desktop / Goose / Cursor):`,
-              `bun x --bun @bioinfornatics/image-mcp@${version}`,
+              `bun x --bun @agenturix/image-mcp@${version}`,
               ``,
               `# Global install:`,
-              `bun add -g @bioinfornatics/image-mcp@${version}`,
+              `bun add -g @agenturix/image-mcp@${version}`,
               `\`\`\``,
               ``,
               `## Docker`,

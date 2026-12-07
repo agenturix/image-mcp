@@ -1,6 +1,6 @@
 # image-mcp
 
-> Formerly **gpt-image-mcp**. The npm package is now `@bioinfornatics/image-mcp`; the legacy `gpt-image-mcp` executable remains as a temporary alias. Existing `IMAGE_*` environment variables are unchanged.
+> Formerly **gpt-image-mcp** and **@bioinfornatics/image-mcp**. The npm package is now `@agenturix/image-mcp` (the GitHub account `bioinfornatics` was renamed `agenturix`); the legacy `gpt-image-mcp` executable remains as a temporary alias. Existing `IMAGE_*` environment variables are unchanged.
 
 > **MCP server** for AI image generation via **OpenAI** and **Azure OpenAI** gpt-image-* models.  
 > Built with **Bun + NestJS** · **Streamable HTTP + stdio** transports · **811 tests, 92 % coverage**
@@ -36,15 +36,15 @@
 
 ```bash
 # stdio transport (Claude Desktop, Goose, Cursor)
-IMAGE_PROVIDER=openai IMAGE_API_KEY=sk-... IMAGE_MCP_TRANSPORT=stdio bunx @bioinfornatics/image-mcp
+IMAGE_PROVIDER=openai IMAGE_API_KEY=sk-... IMAGE_MCP_TRANSPORT=stdio bunx @agenturix/image-mcp
 
 # HTTP transport on port 3000 (network-facing: MCP bearer token required)
 IMAGE_PROVIDER=openai IMAGE_API_KEY=sk-... IMAGE_MCP_TRANSPORT=http IMAGE_PORT=3000 \
   IMAGE_MCP_API_KEY=replace-with-at-least-16-characters \
-  bunx @bioinfornatics/image-mcp
+  bunx @agenturix/image-mcp
 
 # Microsoft Foundry (local stdio; provider inferred from the canonical base URL)
-IMAGE_API_KEY=... bunx @bioinfornatics/image-mcp \
+IMAGE_API_KEY=... bunx @agenturix/image-mcp \
   --base-url https://YOUR-RESOURCE.services.ai.azure.com \
   --foundry-project-endpoint https://YOUR-RESOURCE.services.ai.azure.com/api/projects/YOUR-PROJECT \
   --deployment MAI-Image-2.5 \
@@ -54,7 +54,7 @@ IMAGE_API_KEY=... bunx @bioinfornatics/image-mcp \
 **With `npx` (Node.js users):**
 
 ```bash
-IMAGE_PROVIDER=openai IMAGE_API_KEY=sk-... IMAGE_MCP_TRANSPORT=stdio npx @bioinfornatics/image-mcp
+IMAGE_PROVIDER=openai IMAGE_API_KEY=sk-... IMAGE_MCP_TRANSPORT=stdio npx @agenturix/image-mcp
 ```
 
 ### Repeated launches and port reuse
@@ -67,7 +67,7 @@ IMAGE_PROVIDER=openai IMAGE_API_KEY=sk-... IMAGE_MCP_TRANSPORT=stdio npx @bioinf
 ### Option B — Install globally
 
 ```bash
-bun add -g @bioinfornatics/image-mcp
+bun add -g @agenturix/image-mcp
 IMAGE_API_KEY=sk-... image-mcp --provider openai --transport stdio
 ```
 
@@ -76,7 +76,7 @@ IMAGE_API_KEY=sk-... image-mcp --provider openai --transport stdio
 ### Option C — Clone & run from source
 
 ```bash
-git clone https://github.com/bioinfornatics/image-mcp
+git clone https://github.com/agenturix/image-mcp
 cd image-mcp
 bun install
 cp .env.example .env   # then edit with your keys
@@ -161,7 +161,7 @@ requires an override. `IMAGE_LOG_LEVEL` defaults to `info` and may be omitted.
   "mcpServers": {
     "image-mcp": {
       "command": "bunx",
-      "args": ["@bioinfornatics/image-mcp"],
+      "args": ["@agenturix/image-mcp"],
       "env": {
         "IMAGE_PROVIDER": "openai",
         "IMAGE_API_KEY": "sk-...",
@@ -190,7 +190,7 @@ extensions:
     cmd: npx
     args:
       - "--yes"
-      - "@bioinfornatics/image-mcp@0.4.0"
+      - "@agenturix/image-mcp@0.5.0"
       - --provider
       - openai
       - --transport
@@ -211,7 +211,7 @@ extensions:
     cmd: npx
     args:
       - "--yes"
-      - "@bioinfornatics/image-mcp@0.4.0"
+      - "@agenturix/image-mcp@0.5.0"
       - --provider
       - azure
       - --base-url
@@ -460,7 +460,7 @@ See [`docs/TDD_STRATEGY.md`](docs/TDD_STRATEGY.md) for the full TDD workflow.
 OpenRouter is inferred from `https://openrouter.ai/api/v1`. Configure its key as `IMAGE_API_KEY`:
 
 ```bash
-IMAGE_API_KEY=... npx --yes @bioinfornatics/image-mcp \
+IMAGE_API_KEY=... npx --yes @agenturix/image-mcp \
   --base-url https://openrouter.ai/api/v1 \
   --model google/gemini-3.1-flash-image \
   --transport stdio

@@ -9,7 +9,7 @@
     "image-mcp": {
       "_comment": "RECOMMENDED — bun x pulls the package automatically, no clone needed.",
       "command": "bun",
-      "args": ["x", "--bun", "@bioinfornatics/image-mcp"],
+      "args": ["x", "--bun", "@agenturix/image-mcp"],
       "env": {
         "IMAGE_PROVIDER": "openai",
         "IMAGE_API_KEY": "sk-replace-with-your-key",
@@ -21,7 +21,7 @@
     "image-mcp-pinned": {
       "_comment": "Pin a specific version for reproducibility.",
       "command": "bun",
-      "args": ["x", "--bun", "@bioinfornatics/image-mcp@0.4.0"],
+      "args": ["x", "--bun", "@agenturix/image-mcp@0.5.0"],
       "env": {
         "IMAGE_PROVIDER": "openai",
         "IMAGE_API_KEY": "sk-replace-with-your-key",
@@ -33,7 +33,7 @@
     "image-mcp-npx": {
       "_comment": "npx variant — for users without Bun installed.",
       "command": "npx",
-      "args": ["-y", "@bioinfornatics/image-mcp"],
+      "args": ["-y", "@agenturix/image-mcp"],
       "env": {
         "IMAGE_PROVIDER": "openai",
         "IMAGE_API_KEY": "sk-replace-with-your-key",
@@ -44,7 +44,7 @@
     "image-mcp-azure": {
       "_comment": "Azure AI Foundry provider via bun x.",
       "command": "bun",
-      "args": ["x", "--bun", "@bioinfornatics/image-mcp"],
+      "args": ["x", "--bun", "@agenturix/image-mcp"],
       "env": {
         "IMAGE_PROVIDER": "azure",
         "IMAGE_BASE_URL": "https://my-resource.openai.azure.com",
@@ -59,7 +59,7 @@
     "image-mcp-together": {
       "_comment": "Together AI provider — FLUX models.",
       "command": "bun",
-      "args": ["x", "--bun", "@bioinfornatics/image-mcp"],
+      "args": ["x", "--bun", "@agenturix/image-mcp"],
       "env": {
         "IMAGE_PROVIDER": "together",
         "IMAGE_API_KEY": "replace-with-together-key",
@@ -71,7 +71,7 @@
     "image-mcp-custom": {
       "_comment": "Custom / OpenRouter — any OpenAI-compatible endpoint.",
       "command": "bun",
-      "args": ["x", "--bun", "@bioinfornatics/image-mcp"],
+      "args": ["x", "--bun", "@agenturix/image-mcp"],
       "env": {
         "IMAGE_PROVIDER": "custom",
         "IMAGE_BASE_URL": "https://openrouter.ai/api/v1",

@@ -31,7 +31,7 @@ extensions:
     cmd: npx
     args:
       - "--yes"
-      - "@bioinfornatics/image-mcp@0.4.0"
+      - "@agenturix/image-mcp@0.5.0"
       - --provider
       - openai
       - --transport
@@ -59,7 +59,7 @@ extensions:
     cmd: npx
     args:
       - "--yes"
-      - "@bioinfornatics/image-mcp@0.4.0"
+      - "@agenturix/image-mcp@0.5.0"
       - --provider
       - azure
       - --base-url

@@ -8,7 +8,7 @@ extensions:
     cmd: npx
     args:
       - --yes
-      - "@bioinfornatics/image-mcp@0.4.0"
+      - "@agenturix/image-mcp@0.5.0"
       - --base-url
       - https://YOUR-RESOURCE.services.ai.azure.com
       - --foundry-project-endpoint

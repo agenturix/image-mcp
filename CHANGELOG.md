@@ -1,12 +1,22 @@
 # Changelog
 
-All notable changes to `@bioinfornatics/image-mcp` are documented here.  
+All notable changes to `@agenturix/image-mcp` (formerly `@bioinfornatics/image-mcp`) are documented here.  
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).  
 Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
 ## [Unreleased]
+
+## [0.5.0] — 2026-12-08
+
+### Changed
+- **Breaking (package name):** npm package renamed from `@bioinfornatics/image-mcp` to `@agenturix/image-mcp` following the GitHub account rename (`bioinfornatics` → `agenturix`). The npmjs publishing account is unchanged (`bioinfornatics`, owner of the `agenturix` organization).
+- Repository, GitHub Packages scope and container image moved to `github.com/agenturix/image-mcp` and `ghcr.io/agenturix/image-mcp`.
+- CI npmjs ownership check accepts the first publish of the renamed package.
+
+### Migration
+- Replace `@bioinfornatics/image-mcp` with `@agenturix/image-mcp@0.5.0` in MCP client configurations (`npx`, `bunx`, `pnpm dlx`). `@bioinfornatics/image-mcp` will be deprecated once 0.5.0 is published.
 
 ## [0.4.0] — 2026-10-19
 
@@ -295,15 +305,17 @@ Migrate before upgrading to v0.3.0.
 
 ---
 
-[Unreleased]: https://github.com/bioinfornatics/image-mcp/compare/v0.3.0...HEAD
-[0.3.0]: https://github.com/bioinfornatics/image-mcp/compare/v0.2.1...v0.3.0
-[0.2.1]: https://github.com/bioinfornatics/image-mcp/compare/v0.2.0...v0.2.1
-[0.2.0]: https://github.com/bioinfornatics/image-mcp/compare/v0.1.7...v0.2.0
-[0.1.7]: https://github.com/bioinfornatics/image-mcp/compare/v0.1.6...v0.1.7
-[0.1.6]: https://github.com/bioinfornatics/image-mcp/compare/v0.1.5...v0.1.6
-[0.1.5]: https://github.com/bioinfornatics/image-mcp/compare/v0.1.2...v0.1.5
-[0.1.2]: https://github.com/bioinfornatics/image-mcp/compare/v0.1.1...v0.1.2
-[0.1.1]: https://github.com/bioinfornatics/image-mcp/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/bioinfornatics/image-mcp/compare/v0.0.2...v0.1.0
-[0.0.2]: https://github.com/bioinfornatics/image-mcp/compare/v0.0.1...v0.0.2
-[0.0.1]: https://github.com/bioinfornatics/image-mcp/releases/tag/v0.0.1
+[Unreleased]: https://github.com/agenturix/image-mcp/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/agenturix/image-mcp/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/agenturix/image-mcp/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/agenturix/image-mcp/compare/v0.2.1...v0.3.0
+[0.2.1]: https://github.com/agenturix/image-mcp/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/agenturix/image-mcp/compare/v0.1.7...v0.2.0
+[0.1.7]: https://github.com/agenturix/image-mcp/compare/v0.1.6...v0.1.7
+[0.1.6]: https://github.com/agenturix/image-mcp/compare/v0.1.5...v0.1.6
+[0.1.5]: https://github.com/agenturix/image-mcp/compare/v0.1.2...v0.1.5
+[0.1.2]: https://github.com/agenturix/image-mcp/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/agenturix/image-mcp/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/agenturix/image-mcp/compare/v0.0.2...v0.1.0
+[0.0.2]: https://github.com/agenturix/image-mcp/compare/v0.0.1...v0.0.2
+[0.0.1]: https://github.com/agenturix/image-mcp/releases/tag/v0.0.1

@@ -249,7 +249,7 @@ export function resolveImageEnvAliases(): void {
         `[image-mcp] DEPRECATED (removed in ${REMOVAL_VERSION}): ` +
         `"${from}" has been renamed to "${to}".\n` +
         `  → Replace ${from}=<value>  with  ${to}=<value>  in your config.\n` +
-        `  → See: https://github.com/bioinfornatics/image-mcp/blob/main/CHANGELOG.md\n`,
+        `  → See: https://github.com/agenturix/image-mcp/blob/main/CHANGELOG.md\n`,
       );
       process.env[to] = process.env[from];
     }

@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "@bioinfornatics/image-mcp",
+      "name": "@agenturix/image-mcp",
       "dependencies": {
         "@azure/identity": "^4.13.1",
         "@azure/msal-node": "^5.5.0",

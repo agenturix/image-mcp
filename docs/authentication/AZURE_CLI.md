@@ -22,7 +22,7 @@ extensions:
     type: stdio
     name: Image MCP
     cmd: npx
-    args: ["--yes", "@bioinfornatics/image-mcp"]
+    args: ["--yes", "@agenturix/image-mcp"]
     envs:
       IMAGE_PROVIDER: azure
       IMAGE_AZURE_AUTH_MODE: azure_cli

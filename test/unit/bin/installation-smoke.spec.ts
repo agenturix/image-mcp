@@ -153,7 +153,7 @@ describe('installation smoke: bin/start.sh (Goose launcher, argument passthrough
 
 describe('package rename compatibility', () => {
   it('package exposes image-mcp as primary binary and gpt-image-mcp as temporary alias', () => {
-    expect(pkg.name).toBe('@bioinfornatics/image-mcp');
+    expect(pkg.name).toBe('@agenturix/image-mcp');
     expect(pkg.bin).toEqual({
       'image-mcp': './dist/main.js',
       'gpt-image-mcp': './dist/main.js',
